@@ -1,0 +1,35 @@
+global:
+  scrape_interval:     15s
+  evaluation_interval: 15s
+  external_labels:
+    environment: local
+
+# ── Alert rules ──────────────────────────────────────────────────────────────
+# (define rule files here if using Alertmanager)
+# rule_files:
+#   - "alerts.yml"
+
+# ── Scrape configs ────────────────────────────────────────────────────────────
+scrape_configs:
+
+  # FluxGuard App — all 3 replicas
+  - job_name: 'fluxguard'
+    metrics_path: '/actuator/prometheus'
+    scrape_interval: 5s
+    static_configs:
+      - targets:
+          - 'fluxguard-1:8080'
+          - 'fluxguard-2:8080'
+          - 'fluxguard-3:8080'
+        labels:
+          app: 'fluxguard'
+
+  # Redis exporter (optional — comment out if not deployed)
+  # - job_name: 'redis'
+  #   static_configs:
+  #     - targets: ['redis-exporter:9121']
+
+  # Prometheus self-monitoring
+  - job_name: 'prometheus'
+    static_configs:
+      - targets: ['localhost:9090']

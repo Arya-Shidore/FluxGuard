@@ -1,0 +1,15 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: fluxguard-config
+  namespace: fluxguard
+data:
+  SPRING_PROFILES_ACTIVE: "docker"
+  REDIS_HOST: "redis"
+  REDIS_PORT: "6379"
+  SERVER_PORT: "8080"
+  JAVA_OPTS: >-
+    -XX:+UseContainerSupport
+    -XX:MaxRAMPercentage=75.0
+    -XX:+UseG1GC
+    -Djava.security.egd=file:/dev/./urandom

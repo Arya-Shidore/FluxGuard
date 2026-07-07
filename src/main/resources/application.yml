@@ -1,0 +1,71 @@
+spring:
+  application:
+    name: FluxGuard
+
+  # ── Redis ──────────────────────────────────────────────────────────────────
+  data:
+    redis:
+      host: ${REDIS_HOST:localhost}
+      port: ${REDIS_PORT:6379}
+      password: ${REDIS_PASSWORD:}
+      lettuce:
+        pool:
+          max-active: 16
+          max-idle: 8
+          min-idle: 2
+          max-wait: 200ms
+        shutdown-timeout: 100ms
+
+# ── Server ─────────────────────────────────────────────────────────────────
+server:
+  port: ${SERVER_PORT:8080}
+  tomcat:
+    threads:
+      max: 200
+      min-spare: 10
+    accept-count: 100
+    connection-timeout: 5000
+
+# ── Actuator / Prometheus ──────────────────────────────────────────────────
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,prometheus,metrics
+  endpoint:
+    health:
+      show-details: always
+    prometheus:
+      enabled: true
+  metrics:
+    tags:
+      application: fluxguard
+    distribution:
+      percentiles-histogram:
+        http.server.requests: true
+        fluxguard.redis.latency.seconds: true
+        fluxguard.aspect.latency.seconds: true
+      percentiles:
+        http.server.requests: 0.5, 0.95, 0.99
+        fluxguard.redis.latency.seconds: 0.5, 0.95, 0.99
+        fluxguard.aspect.latency.seconds: 0.5, 0.95, 0.99
+  prometheus:
+    metrics:
+      export:
+        enabled: true
+
+# ── Logging ────────────────────────────────────────────────────────────────
+logging:
+  level:
+    com.fluxguard: INFO
+    org.springframework.data.redis: WARN
+  pattern:
+    console: "%d{HH:mm:ss.SSS} [%thread] %-5level %logger{36} - %msg%n"
+
+# ── SpringDoc / Swagger UI ─────────────────────────────────────────────────
+springdoc:
+  api-docs:
+    path: /api-docs
+  swagger-ui:
+    path: /swagger-ui.html
+    operationsSorter: method
